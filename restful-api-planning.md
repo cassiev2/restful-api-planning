@@ -24,7 +24,7 @@ Resource identifier = latitude=33.90948&longitude=-81.13754
 
 Base URL: https://api.open-meteo.com
 Endpoint URL: https://api.open-meteo.com/v1/forecast
-Full example: GET https://api.open-meteo.com/v1/forecast?latitude=33.90948&longitude=-81.13754&hourly=temperature_2m,precipitation_probability,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America/New_York&forecast_days=2
+Full example: GET https://api.open-meteo.com/v1/forecast?latitude=33.90948&longitude=-81.13754&current=temperature_2m,precipitation,wind_speed_10m&hourly=temperature_2m,precipitation_probability,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America/New_York&forecast_days=2
 
 
 ## Endpoint Mapping
@@ -33,8 +33,8 @@ Full example: GET https://api.open-meteo.com/v1/forecast?latitude=33.90948&longi
 GET https://api.open-meteo.com/v1/forecast
 - Does: returns the weather forecast for a location
 - Required: location (latitude and longitude)
-- Accepts: location type of weather data, and weather data elements
-- Returns: {"error":true,"reason":"Provide latitude and longitude, or a bounding_box."}
+- Accepts: location, type of weather data, and weather data elements
+- Returns: JSON with a current section (temperature, precipitation, wind speed) and an hourly section of matching lists (time, temperature, rain chance, wind speed)
 
 ### My backend (Flask API)
 GET /api/window-advice?period=day
@@ -70,8 +70,6 @@ DELETE - delete
 
 ## Data Flow Diagram (Textual)
 
-## Data Flow Diagram (Textual)
-
 When the page opens, it starts two fetches at the same time. Each one fills its own part of the page, so if one fails, the other still shows.
 
 ### Lane 1: Forecast (page to Open-Meteo)
@@ -93,11 +91,6 @@ Every 15 minutes, both lanes run again, matching Open-Meteo's 15-minute update i
 
 ### Design note
 The page calls Open-Meteo directly because this assignment asks for a client-side fetch from a public API. That means Open-Meteo is called twice: once by the page and once by the backend. A production build would route everything through the backend for a single source of truth.
-
-Fetch settings: mode set to CORS, no credentials sent.
-Conditional styling: the advice is colored by status: open, closed, or unavailable.
-Retries: if a fetch fails, try again twice, then show unavailable.
-Refresh: the page re-fetches every 15 minutes.
 
 ## Form Handling
 
